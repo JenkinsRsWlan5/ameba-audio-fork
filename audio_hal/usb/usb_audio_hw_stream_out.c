@@ -16,7 +16,7 @@
 #include <inttypes.h>
 
 #include "os_wrapper.h"
-#include "usbh_uac1.h"
+#include "usbh_uac.h"
 #include "usbh.h"
 
 #include "audio_hw_compat.h"
@@ -257,12 +257,12 @@ static ssize_t UsbStreamOutWrite(struct AudioHwStreamOut *stream, const void *bu
     struct UsbAudioHwStreamOut *out = (struct UsbAudioHwStreamOut *)stream;
     size_t frame_size = UsbAudioHwStreamOutFrameSize((const struct AudioHwStreamOut *)stream);
 
-    ret = usbh_uac_write((uint8_t *)(buffer), bytes, timeout_ms);
+    ret = usbh_uac_playback_queue((const uint8_t *)buffer, bytes, timeout_ms);
     if (ret != (int32_t)bytes) {
         HAL_AUDIO_INFO("bytes: %d, written: %ld", bytes, ret);
     }
 
-    //count only what usbh_uac_write() queued; a negative value is the stream or device error
+    //count only what usbh_uac_playback_queue() queued; a negative value is the stream or device error
     if (ret > 0) {
         out->written += (uint32_t)ret / frame_size;
         //sync with ameba audio driver's total_counter_boundary max value.
